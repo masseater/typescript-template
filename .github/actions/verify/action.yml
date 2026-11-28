@@ -7,6 +7,9 @@ inputs:
   full-history:
     description: Whether to fetch the whole history before verify, for builds that read commit dates and checks that read the changes of past commits
     default: "false"
+  save-task-cache:
+    description: Whether this job saves the Vite Task cache as a new entry, which is as large as the whole cache. A repository that pushes often lets only the one job that runs every task save it, and the other jobs restore the newest entry
+    default: "true"
   share:
     description: Whether this job publishes the caches for cloud sessions, so that only one job of a run does
     default: "true"
@@ -100,7 +103,7 @@ runs:
       with:
         path: node_modules/.cache/oxlint-plugin-decision
         key: oxlint-plugin-decision-${{ github.sha }}
-    - if: always() && steps.verify.outcome != 'skipped' && steps.task-cache.outcome == 'success'
+    - if: always() && inputs.save-task-cache == 'true' && steps.verify.outcome != 'skipped' && steps.task-cache.outcome == 'success'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: node_modules/.vite/task-cache
