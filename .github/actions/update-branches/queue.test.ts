@@ -1,6 +1,13 @@
 import { expect, test } from "vite-plus/test";
 
-import { latestChecks, orphaned, parentsOf, problemOf, readyToMerge } from "./queue.ts";
+import {
+  latestChecks,
+  orphaned,
+  parentsOf,
+  problemOf,
+  readyToMerge,
+  sharedVersions,
+} from "./queue.ts";
 import type { PullRequest } from "./queue.ts";
 
 const FIRST = 1;
@@ -115,4 +122,35 @@ test("a conflict or a failed required check is a problem, a draft never is", () 
   expect(problemOf(failed, MAIN)).toContain("`up-to-date`");
   expect(problemOf(pull(THIRD, { draft: true, state: "DIRTY" }), MAIN)).toBeUndefined();
   expect(problemOf(pull(FOURTH), MAIN)).toBeUndefined();
+});
+
+const bump = (filename: string): { filename: string; patch: string } => ({
+  filename,
+  patch: '@@ -1,4 +1,4 @@\n {\n   "name": "pkg",\n-  "version": "0.1.0",\n+  "version": "0.2.0",',
+});
+
+test("a version that the default branch changed under a workspace this pull request changes is shared", () => {
+  const changes = [bump("libs/y8/package.json"), bump("libs/msch/package.json")];
+  expect(sharedVersions(changes, ["libs/y8/src/rule.ts", "README.md"])).toStrictEqual(["libs/y8/"]);
+});
+
+test("a version change elsewhere or a manifest change that keeps the version is not shared", () => {
+  const dependencyOnly = {
+    filename: "libs/y8/package.json",
+    patch: '@@ -9 +9 @@\n-    "effect": "4.0.0",\n+    "effect": "4.0.1",',
+  };
+  const files = ["libs/y8/src/rule.ts"];
+  expect(sharedVersions([bump("libs/msch/package.json")], files)).toStrictEqual([]);
+  expect(sharedVersions([dependencyOnly], files)).toStrictEqual([]);
+  expect(sharedVersions([], files)).toStrictEqual([]);
+});
+
+test("the root version covers every file", () => {
+  expect(sharedVersions([bump("package.json")], ["apps/web/src/main.ts"])).toStrictEqual([""]);
+});
+
+test("a workspace whose name extends another is a different workspace", () => {
+  expect(sharedVersions([bump("libs/y8/package.json")], ["libs/y8-presets/a.ts"])).toStrictEqual(
+    [],
+  );
 });
