@@ -56,7 +56,7 @@ runs:
         METADATA_FILES: ${{ runner.temp }}/pnpm-metadata-files
       run: |
         mkdir -p ~/.cache/pnpm
-        find ~/.cache/pnpm -path '*/v*/*' -type f 2>/dev/null | wc -l > "$METADATA_FILES"
+        { find ~/.cache/pnpm -path '*/v*/*' -type f 2>/dev/null || true; } | wc -l > "$METADATA_FILES"
         if [ "$SESSION_PATH" = true ]; then
           root="/home/user/${GITHUB_REPOSITORY#*/}"
           sudo mkdir -p "${root%/*}"
