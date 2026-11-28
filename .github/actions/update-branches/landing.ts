@@ -1,13 +1,16 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { defaultBranch, gh, repository } from "./context.ts";
-import { orphaned } from "./queue.ts";
-import type { PullRequest } from "./queue.ts";
+import { field } from "../shared/runner.ts";
+import { defaultBranch, gh, ghText, repository } from "./context.ts";
+import { orphaned, sharedVersions } from "./queue.ts";
+import type { ChangedFile, PullRequest } from "./queue.ts";
 
 const MERGE_ATTEMPTS = 4;
 const RETRY_DELAY_MS = 5000;
 const NONE = 0;
 const ONE = 1;
+const COMPARE_FILE_LIMIT = 300;
+const MANIFEST_CHANGES = String.raw`{count: (.files // [] | length), manifests: [.files[]? | select(.filename | test("(^|/)package\\.json$")) | {filename, patch: (.patch // "")}]}`;
 
 const label = (pull: PullRequest): string => `#${String(pull.number)}`;
 
@@ -77,6 +80,92 @@ export const retarget = (open: readonly PullRequest[]): number =>
     return true;
   }).length;
 
+const changedFile = (entry: unknown): ChangedFile => ({
+  filename: String(field(entry, "filename")),
+  patch: String(field(entry, "patch")),
+});
+
+const manifestsOf = (value: unknown): readonly ChangedFile[] => {
+  const found = field(value, "manifests");
+  if (Array.isArray(found)) {
+    return found.map((entry) => changedFile(entry));
+  }
+  return [];
+};
+
+const defaultChanges = (pull: PullRequest): unknown =>
+  JSON.parse(
+    ghText([
+      "api",
+      `repos/${repository}/compare/${pull.head}...${defaultBranch}?per_page=1`,
+      "--jq",
+      MANIFEST_CHANGES,
+    ]),
+  );
+
+const pullFiles = (pull: PullRequest): readonly string[] =>
+  gh([
+    "api",
+    "--paginate",
+    `repos/${repository}/pulls/${String(pull.number)}/files`,
+    "--jq",
+    ".[].filename",
+  ]);
+
+const sharedReason = (shared: readonly string[]): string | undefined => {
+  if (shared.length === NONE) {
+    return undefined;
+  }
+  const places = shared.map((directory) => `\`/${directory}\``).join(", ");
+  return `\`${defaultBranch}\` changed the version of ${places}, which this pull request also changes`;
+};
+
+const staleness = (pull: PullRequest): string | undefined => {
+  const changes = defaultChanges(pull);
+  if (Number(field(changes, "count")) >= COMPARE_FILE_LIMIT) {
+    return `\`${defaultBranch}\` changed ${String(COMPARE_FILE_LIMIT)} files or more since this branch left it`;
+  }
+  const manifests = manifestsOf(changes);
+  if (manifests.length === NONE) {
+    return undefined;
+  }
+  return sharedReason(sharedVersions(manifests, pullFiles(pull)));
+};
+
+const readStaleness = (pull: PullRequest): string | undefined => {
+  try {
+    return staleness(pull);
+  } catch {
+    console.log(
+      `::warning::Could not compare ${label(pull)} with ${defaultBranch}; merging on its checks`,
+    );
+    return undefined;
+  }
+};
+
+const fresh = (pull: PullRequest): boolean => {
+  const reason = readStaleness(pull);
+  if (reason === undefined) {
+    return true;
+  }
+  try {
+    gh([
+      "api",
+      "--method",
+      "PUT",
+      `repos/${repository}/pulls/${String(pull.number)}/update-branch`,
+      "-f",
+      `expected_head_sha=${pull.head}`,
+    ]);
+    console.log(
+      `Updated ${label(pull)} with ${defaultBranch} and left it for its checks: ${reason}`,
+    );
+  } catch {
+    console.log(`::warning::Could not update ${label(pull)} with ${defaultBranch}: ${reason}`);
+  }
+  return false;
+};
+
 const mergeOnce = (pull: PullRequest): boolean => {
   try {
     gh([
@@ -128,7 +217,7 @@ export const mergeAll = async (ready: readonly PullRequest[]): Promise<number> =
   if (next === undefined) {
     return NONE;
   }
-  const landed = await merge(next);
+  const landed = fresh(next) && (await merge(next));
   const others = await mergeAll(rest);
   return others + Number(landed);
 };
