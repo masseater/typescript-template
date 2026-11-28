@@ -57,11 +57,21 @@ const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string
     .map((prefix) => ({ prefix, group: sameRun })),
 ];
 
+const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-"];
+
 for (const { prefix, group } of KINDS) {
   const onDefault = cachesOf(
     `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
   );
   for (const entry of staleOf(onDefault, group)) {
+    remove(entry);
+  }
+}
+
+for (const prefix of RETIRED) {
+  for (const entry of cachesOf(
+    `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
+  )) {
     remove(entry);
   }
 }
