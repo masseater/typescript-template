@@ -117,3 +117,21 @@ export const problemOf = (pull: PullRequest, defaultBranch: string): string | un
   }
   return undefined;
 };
+
+export interface ChangedFile {
+  readonly filename: string;
+  readonly patch: string;
+}
+
+const MANIFEST = /(?:^|\/)package\.json$/u;
+const VERSION_CHANGE = /^[+-]\s*"version"\s*:/mu;
+const LAST_SEGMENT = /[^/]*$/u;
+
+export const sharedVersions = (
+  defaultChanges: readonly ChangedFile[],
+  pullFiles: readonly string[],
+): readonly string[] =>
+  defaultChanges
+    .filter((file) => MANIFEST.test(file.filename) && VERSION_CHANGE.test(file.patch))
+    .map((file) => file.filename.replace(LAST_SEGMENT, ""))
+    .filter((directory) => pullFiles.some((file) => file.startsWith(directory)));
