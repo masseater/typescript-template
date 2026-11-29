@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { appendFileSync } from "node:fs";
 
 const MAX_OUTPUT_BYTES = 268_435_456;
@@ -41,11 +42,23 @@ export const ghJson = (args: readonly string[], token: string): unknown =>
   JSON.parse(run("gh", ["api", ...args], { env: { GH_TOKEN: token } }));
 
 export const mask = (value: string): void => {
-  console.log(`::add-mask::${value}`);
+  for (const line of value.split("\n")) {
+    if (line !== "") {
+      console.log(`::add-mask::${line}`);
+    }
+  }
+};
+
+const entryText = (key: string, value: string): string => {
+  if (!value.includes("\n")) {
+    return `${key}=${value}\n`;
+  }
+  const delimiter = `ghadelimiter_${randomUUID()}`;
+  return `${key}<<${delimiter}\n${value}\n${delimiter}\n`;
 };
 
 export const appendTo = (variable: string, entries: Readonly<Record<string, string>>): void => {
-  const lines = Object.entries(entries).map(([key, value]) => `${key}=${value}\n`);
+  const lines = Object.entries(entries).map(([key, value]) => entryText(key, value));
   appendFileSync(env(variable), lines.join(""));
 };
 
