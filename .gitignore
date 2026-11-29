@@ -36,3 +36,4 @@ dist-ssr
 .fallow
 .playwright/
 .playwright-cli/
+.pnpm-store
