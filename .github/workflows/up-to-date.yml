@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - if: github.event_name == 'pull_request'
         uses: $/.github/actions/setup
       - if: github.event_name == 'pull_request'
@@ -27,6 +28,10 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: vp exec msch --message "$TITLE (#$NUMBER)"
+      - if: github.event_name == 'pull_request'
+        env:
+          VPA_BASE: HEAD^1
+        run: vp exec msch-unbumped
 
   wake:
     needs: [up-to-date]

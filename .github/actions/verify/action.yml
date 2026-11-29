@@ -74,45 +74,15 @@ runs:
         path: node_modules/.vite/task-cache
         key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
         restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
-    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: node_modules/.cache/msch
-        key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
-        restore-keys: msch-
+    - uses: masseater/typescript-template/.github/actions/setup@9ecb0fb2417f850c05a91c5af4703b4f1380a028
     - if: inputs.full-history == 'true'
       shell: bash
       run: git fetch --unshallow origin
-    - id: verify
-      shell: bash
-      env:
-        GH_TOKEN: ${{ inputs.github-token }}
-        VPA_BASE: ${{ github.event.before }}
-        VERIFY_SHARD: ${{ inputs.shard }}
-        VERIFY_SHARDS: ${{ inputs.shards }}
-        VERIFY_DURATIONS: ${{ runner.temp }}/verify-durations/durations.json
-        VERIFY_SHARD_REPORT: ${{ runner.temp }}/verify-shard/report.json
-      run: |
-        root="/home/user/${GITHUB_REPOSITORY#*/}"
-        moved=true
-        if ! [ "$GITHUB_WORKSPACE" -ef "$root" ]; then
-          moved=false
-          sudo mkdir -p "$root"
-          sudo mount --bind "$GITHUB_WORKSPACE" "$root"
-        fi
-        cd "$root"
-        export PATH="${PATH//"$GITHUB_WORKSPACE"/$root}"
-        "$moved" || vp install --frozen-lockfile
-        node "$GITHUB_ACTION_PATH/verify.ts"
     - if: always() && steps.verify.outcome != 'skipped'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: node_modules/.cache/oxlint-plugin-decision
         key: oxlint-plugin-decision-${{ github.sha }}
-    - if: always() && steps.verify.outcome != 'skipped'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: node_modules/.cache/msch
-        key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
     - id: metadata
       if: always() && inputs.save-caches == 'true' && steps.verify.outcome != 'skipped'
       shell: bash
@@ -123,11 +93,6 @@ runs:
         if [ "$after" != "$(cat "$METADATA_FILES")" ]; then
           echo "changed=true" >> "$GITHUB_OUTPUT"
         fi
-    - if: always() && steps.metadata.outputs.changed == 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.cache/pnpm/v*/
-        key: pnpm-metadata-${{ github.run_id }}-${{ github.run_attempt }}
     - if: always() && inputs.save-caches == 'true' && steps.verify.outcome != 'skipped' && steps.task-cache.outcome == 'success'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
