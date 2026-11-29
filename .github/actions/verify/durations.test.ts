@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { NO_DURATIONS, chosenKey } from "./durations.ts";
+import { NO_DURATIONS, chosenKey, firstAttemptPath } from "./durations.ts";
 
 const MAIN = "refs/heads/main";
 const STARTED_AT = Date.parse("2026-11-27T08:44:43Z");
@@ -39,4 +39,10 @@ test("takes the newest durations of the refs the run can restore from", () => {
 test("names no cache when none was saved before the attempt started", () => {
   const listed = [cache("verify-durations-2-1", MAIN, "2026-11-27T08:50:00Z")];
   expect(chosenKey({ listed, refs, startedAt: STARTED_AT })).toBe(NO_DURATIONS);
+});
+
+test("reads the start of the first attempt, so a re-run shard splits by the same durations as the shards that passed before it", () => {
+  expect(firstAttemptPath({ repository: "owner/name", runId: "42" })).toBe(
+    "repos/owner/name/actions/runs/42/attempts/1",
+  );
 });

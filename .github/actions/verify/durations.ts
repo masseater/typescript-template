@@ -6,6 +6,16 @@ export const DURATIONS_PREFIX = PREFIX;
 
 export const NO_DURATIONS = `${PREFIX}none`;
 
+const FIRST_ATTEMPT = 1;
+
+interface Run {
+  readonly repository: string;
+  readonly runId: string;
+}
+
+export const firstAttemptPath = ({ repository, runId }: Run): string =>
+  `repos/${repository}/actions/runs/${runId}/attempts/${String(FIRST_ATTEMPT)}`;
+
 interface CacheEntry {
   readonly key: string;
   readonly ref: string;
