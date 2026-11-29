@@ -1,14 +1,9 @@
 import { appendTo, env, field, ghJson, optionalEnv, stringField } from "../shared/runner.ts";
-import { DURATIONS_PREFIX, chosenKey } from "./durations.ts";
+import { DURATIONS_PREFIX, chosenKey, firstAttemptPath } from "./durations.ts";
 
 const token = env("GH_TOKEN");
 const repository = env("GITHUB_REPOSITORY");
-const attempt = ghJson(
-  [
-    `repos/${repository}/actions/runs/${env("GITHUB_RUN_ID")}/attempts/${env("GITHUB_RUN_ATTEMPT")}`,
-  ],
-  token,
-);
+const attempt = ghJson([firstAttemptPath({ repository, runId: env("GITHUB_RUN_ID") })], token);
 const listed = field(
   ghJson(
     [
@@ -35,6 +30,6 @@ const key = chosenKey({
   startedAt: Date.parse(stringField(attempt, "run_started_at")),
 });
 console.log(
-  `every shard of this attempt splits by ${key}, the newest durations saved before it started`,
+  `every shard of this run splits by ${key}, the newest durations saved before its first attempt started`,
 );
 appendTo("GITHUB_OUTPUT", { key });
