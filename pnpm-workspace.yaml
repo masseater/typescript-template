@@ -13,8 +13,8 @@ catalogPrune: true
 catalog:
   "@cloudflare/workers-types": 5.20261127.1
   "@effect/platform-node": 4.1.7
-  "@r_masseater/masseater-utils": 0.1.2
-  "@r_masseater/msch": 0.87.6
+  "@r_masseater/masseater-utils": 0.1.3
+  "@r_masseater/msch": 0.89.1
   "@r_masseater/node-main": 0.2.1
   "@types/node": 26.6.11
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
