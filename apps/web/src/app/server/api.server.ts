@@ -1,4 +1,4 @@
-import { run } from "@r_masseater/workers-tracing/effect";
+import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { env } from "cloudflare:workers";
 import { Effect, Option, pipe } from "effect";
 

@@ -1,6 +1,6 @@
 import { treaty } from "@elysiajs/eden";
 import type { Treaty } from "@elysiajs/eden";
-import { run } from "@r_masseater/workers-tracing/effect";
+import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { createEdenOptionsProxy } from "eden-tanstack-react-query";
 import type { EdenOptionsProxy } from "eden-tanstack-react-query";
 import { Effect } from "effect";

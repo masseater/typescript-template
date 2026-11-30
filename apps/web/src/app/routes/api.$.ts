@@ -1,4 +1,4 @@
-import { routeHandlers } from "@r_masseater/workers-tracing/elysia";
+import { routeHandlers } from "@r_masseater/masseater-utils/workers-tracing/elysia";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { api } from "#/app/server/api.server";

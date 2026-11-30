@@ -1,4 +1,4 @@
-import { runner } from "@r_masseater/workers-tracing/effect";
+import { runner } from "@r_masseater/masseater-utils/workers-tracing/effect";
 
 import { featureFlagsLive } from "#/pages/home/config/feature-flags.server";
 
