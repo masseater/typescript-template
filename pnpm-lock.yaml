@@ -196,8 +196,8 @@ catalogs:
       specifier: 1.12.0
       version: 1.12.0
     '@r_masseater/msch':
-      specifier: 0.87.5
-      version: 0.87.5
+      specifier: 0.87.6
+      version: 0.87.6
     '@r_masseater/node-main':
       specifier: 0.2.1
       version: 0.2.1
@@ -369,7 +369,7 @@ importers:
         version: 0.74.1
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.87.5(828f55c106509c3e02a0607740917ab4)
+        version: 0.87.6(828f55c106509c3e02a0607740917ab4)
       '@tanstack/intent':
         specifier: 'catalog:'
         version: 0.5.6
@@ -3083,8 +3083,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/msch@0.87.5':
-    resolution: {integrity: sha512-rbBDsCshWXAVPp8KrdiywdKdZ/5VmR7e95x32tA2kJFayhzPLXBDsLKzOCVXfcgAKQxYVmoyhxfB8kX9vbDxuQ==}
+  '@r_masseater/msch@0.87.6':
+    resolution: {integrity: sha512-3uf9ZWYFal53oOZRAAPanLl/vRcek0vdaQFiiegEUmSKILN0sY+R/nta9Q6BfqkEjIvLS9xdVXULERh5glmTOQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10998,7 +10998,7 @@ snapshots:
       react: 19.3.1
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.2)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.2)(typescript@7.0.2)(vitest@5.1.1)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.87.5(828f55c106509c3e02a0607740917ab4)':
+  '@r_masseater/msch@0.87.6(828f55c106509c3e02a0607740917ab4)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.2.1(@opentelemetry/api@1.10.0))
