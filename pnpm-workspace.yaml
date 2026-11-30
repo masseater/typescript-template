@@ -12,7 +12,7 @@ catalogMode: prefer
 catalog:
   "@cloudflare/workers-types": 5.20261125.1
   "@effect/platform-node": 4.1.7
-  "@r_masseater/msch": 0.84.0
+  "@r_masseater/msch": 0.87.6
   "@r_masseater/node-main": 0.2.1
   "@types/node": 26.6.11
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -78,6 +78,8 @@ permissions:
     skills: true
   "@r_masseater/node-main":
     skills: true
+  "@r_masseater/web-vitals-flow":
+    skills: true
   "@r_masseater/workers-tracing":
     skills: true
   "@tanstack/devtools-vite":
@@ -102,6 +104,8 @@ allowBuilds:
   dtrace-provider: false
   re2: true
   "@openrouter/sdk": false
+catalogPrune: true
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
 audit:
